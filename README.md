@@ -1,67 +1,64 @@
 ## Design and Implementation of LangChain Expression Language (LCEL) Expressions
 
+### AIM:
+To design and implement a LangChain Expression Language (LCEL) expression that utilizes at least two prompt parameters and three key components (prompt, model, and output parser), and to evaluate its functionality by analyzing relevant examples of its application in real-world scenarios.
 
-## AIM:  
-To design and implement a LangChain Expression Language (LCEL) expression that utilizes at least two prompt parameters and three key components (prompt, model, and output parser), and to evaluate its functionality by analyzing relevant examples of its application in real-world scenarios.  
+### PROBLEM STATEMENT:
+Develop an LCEL application that accepts two input parameters through a prompt template, processes the request using the ChatOpenAI language model, and formats the output using the StrOutputParser. The application should demonstrate the chaining of LangChain components using the LCEL (|) operator.
 
+### DESIGN STEPS:
 
-## PROBLEM STATEMENT:  
-Develop an LCEL-based application to process expressions with dynamic parameters, leveraging a prompt template for structured interaction, a language model to process the input, and an output parser for extracting meaningful results.
+#### STEP 1:
+Import the required LangChain libraries, load the OpenAI API key, and initialize the Prompt Template with two input parameters.
 
+#### STEP 2:
+Initialize the ChatOpenAI model and the StrOutputParser to generate and format the response.
 
-## DESIGN STEPS:  
-1. **STEP 1:** Create a prompt template with placeholders for at least two parameters.  
-2. **STEP 2:** Use LangChain's language model to process the prompt and generate a response.  
-3. **STEP 3:** Implement an output parser to extract structured results from the model's response.
+#### STEP 3:
+Create the LCEL chain using the pipe (|) operator, invoke the chain with sample inputs, and display the generated output.
 
+### PROGRAM:
+```
+import os
+import openai
 
-## PROGRAM:  
+from dotenv import load_dotenv, find_dotenv
+_ = load_dotenv(find_dotenv())   # Read local .env file
+openai.api_key = os.environ['OPENAI_API_KEY']
 
-```python
-from langchain.prompts import PromptTemplate
-from langchain.llms import OpenAI
-from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+from langchain.prompts import ChatPromptTemplate
+from langchain.chat_models import ChatOpenAI
+from langchain.schema.output_parser import StrOutputParser
 
-# Define the prompt template with two parameters
-prompt = PromptTemplate(
-    input_variables=["topic", "context"],
-    template="Write a summary about {topic} based on the following context: {context}"
+# Prompt Template
+prompt = ChatPromptTemplate.from_template(
+    "Explain {topic} in a {level} level with one real-world example."
 )
 
-# Initialize the language model
-llm = OpenAI(model="text-davinci-003", temperature=0.7)
+# Model
+model = ChatOpenAI()
 
-# Define the response schema for the output parser
-response_schemas = [
-    ResponseSchema(name="summary", description="A concise summary of the topic"),
-    ResponseSchema(name="key_points", description="Main points covered in the summary")
-]
+# Output Parser
+output_parser = StrOutputParser()
 
-output_parser = StructuredOutputParser.from_response_schemas(response_schemas)
+# LCEL Expression
+chain = prompt | model | output_parser
 
-# Example function to evaluate the LCEL expression
-def evaluate_expression(topic, context):
-    # Generate the prompt with input parameters
-    formatted_prompt = prompt.format(topic=topic, context=context)
-    
-    # Get the response from the LLM
-    raw_output = llm(formatted_prompt)
-    
-    # Parse the output into a structured format
-    parsed_output = output_parser.parse(raw_output)
-    
-    return parsed_output
+# Execute
+response = chain.invoke(
+    {
+        "topic": "Machine Learning",
+        "level": "beginner"
+    }
+)
 
-# Example usage
-if __name__ == "__main__":
-    topic = "Artificial Intelligence"
-    context = "Artificial Intelligence is a field of study focusing on creating machines capable of mimicking human intelligence. It includes machine learning, robotics, and natural language processing."
-    result = evaluate_expression(topic, context)
-    print("LCEL Expression Output:")
-    print(result)
+print(response)
 ```
-## OUTPUT:
-![image](https://github.com/user-attachments/assets/444ceaf6-aa2d-42b4-bf27-42162d8b51fc)
 
-## RESULT:
-Hence,the program to design and implement a LangChain Expression Language (LCEL) expression that utilizes at least two prompt parameters and three key components (prompt, model, and output parser), and to evaluate its functionality by analyzing relevant examples of its application in real-world scenarios is written and successfully executed.
+### OUTPUT:
+
+<img width="1871" height="573" alt="image" src="https://github.com/user-attachments/assets/470ad6ca-e509-43f3-82ae-5493b615be29" />
+
+
+### RESULT:
+Thus, the LCEL expression was successfully executed, demonstrating how multiple LangChain components can be chained together to process inputs and generate formatted outputs.
