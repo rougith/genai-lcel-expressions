@@ -18,42 +18,95 @@ Initialize the ChatOpenAI model and the StrOutputParser to generate and format t
 Create the LCEL chain using the pipe (|) operator, invoke the chain with sample inputs, and display the generated output.
 
 ### PROGRAM:
-```
+
+# Name : Rougith D
+# Register number : 212225220087
+
+```python
 import os
 import openai
 
 from dotenv import load_dotenv, find_dotenv
-_ = load_dotenv(find_dotenv())   # Read local .env file
-openai.api_key = os.environ['OPENAI_API_KEY']
-
+_ = load_dotenv(find_dotenv())
+openai.api_key = os.environ["OPENAI_API_KEY"]
+```
+```python
+!pip install pydantic==1.10.8
+```
+```python
 from langchain.prompts import ChatPromptTemplate
 from langchain.chat_models import ChatOpenAI
 from langchain.schema.output_parser import StrOutputParser
-
-# Prompt Template
-prompt = ChatPromptTemplate.from_template(
-    "Explain {topic} in a {level} level with one real-world example."
-)
-
-# Model
-model = ChatOpenAI()
-
-# Output Parser
-output_parser = StrOutputParser()
-
-# LCEL Expression
-chain = prompt | model | output_parser
-
-# Execute
-response = chain.invoke(
-    {
-        "topic": "Machine Learning",
-        "level": "beginner"
-    }
-)
-
-print(response)
 ```
+
+#### Simple chain
+
+```python
+prompt = ChatPromptTemplate.from_template(
+    "Give three interesting facts about {topic}."
+)
+```
+```python
+model = ChatOpenAI()
+output_parser = StrOutputParser()
+```
+```python
+chain = prompt | model | output_parser
+```
+```python
+chain.invoke({"topic":"Artificial Intelligence"})
+```
+
+#### Complec chain
+
+```python
+from langchain.embeddings import OpenAIEmbeddings
+from langchain.vectorstores import DocArrayInMemorySearch
+```
+```python
+vectorstore = DocArrayInMemorySearch.from_texts(
+    [
+        "TechNova Solutions is headquartered in Bengaluru.",
+        "TechNova Solutions develops AI-powered business software."
+    ],
+    embedding=OpenAIEmbeddings()
+)
+
+retriever = vectorstore.as_retriever()
+```
+```python
+template = """
+Answer the question based only on the following context.
+
+{context}
+
+Question: {question}
+"""
+
+prompt = ChatPromptTemplate.from_template(template)
+```
+```python
+from langchain.schema.runnable import RunnableMap
+```
+```python
+chain = RunnableMap({
+    "context": lambda x: retriever.get_relevant_documents(x["question"]),
+    "question": lambda x: x["question"]
+}) | prompt | model | output_parser
+```
+```python
+chain.invoke({"question":"Where is TechNova Solutions headquartered?"})
+```
+
+### OUTPUT:
+
+#### Simple chain
+<img width="1411" height="70" alt="image" src="https://github.com/user-attachments/assets/45166571-56cf-412a-8f69-cec37c232f62" />
+
+#### Complex chain
+<img width="544" height="29" alt="image" src="https://github.com/user-attachments/assets/c95d13ea-1e41-4511-bf36-910dde903101" />
+
+
 
 ### OUTPUT:
 
